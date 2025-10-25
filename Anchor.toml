@@ -6,7 +6,7 @@ resolution = true
 skip-lint = false
 
 [programs.devnet]
-proof_program = "2qijhn58A5Hwyqb2ivSsXddKqzeHD7pzz5CwLpMuhwjd"
+proof_program = "BTNhwSMosCzNXhNqvrEDmjMMcjQENWRKXULBWpVrpkHt"
 
 [registry]
 url = "https://api.apr.dev"

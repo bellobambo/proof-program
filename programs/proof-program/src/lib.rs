@@ -1,17 +1,22 @@
 use anchor_lang::prelude::*;
 use anchor_lang::system_program::{transfer, Transfer};
 
-declare_id!("2qijhn58A5Hwyqb2ivSsXddKqzeHD7pzz5CwLpMuhwjd");
+declare_id!("BTNhwSMosCzNXhNqvrEDmjMMcjQENWRKXULBWpVrpkHt");
 
 #[program]
 pub mod proofsol {
     use super::*;
 
-    pub fn register_user(ctx: Context<RegisterUser>, role: UserRole) -> Result<()> {
+    pub fn register_user(ctx: Context<RegisterUser>, name: String, role: UserRole) -> Result<()> {
+        if name.is_empty() {
+            return err!(ErrorCode::EmptyUserName);
+        }
+
         let user = &mut ctx.accounts.user;
         user.authority = *ctx.accounts.authority.key;
+        user.name = name.clone();
         user.role = role;
-        msg!("User registered successfully as {:?}", role);
+        msg!("User '{}' registered successfully as {:?}", name, role);
         Ok(())
     }
 
@@ -118,7 +123,7 @@ pub mod proofsol {
 
 #[derive(Accounts)]
 pub struct RegisterUser<'info> {
-    #[account(init, payer = authority, space = 8 + 32 + 1)]
+    #[account(init, payer = authority, space = 8 + 32 + 64 + 1)]
     pub user: Account<'info, User>,
     #[account(mut)]
     pub authority: Signer<'info>,
@@ -183,6 +188,7 @@ pub struct SubmitExam<'info> {
 #[account]
 pub struct User {
     pub authority: Pubkey,
+    pub name: String,
     pub role: UserRole,
 }
 
@@ -231,6 +237,8 @@ pub struct ExamOutcome {
 
 #[error_code]
 pub enum ErrorCode {
+    #[msg("User name cannot be empty.")]
+    EmptyUserName,
     #[msg("Course title cannot be empty.")]
     EmptyCourseTitle,
     #[msg("Invalid exam details.")]
